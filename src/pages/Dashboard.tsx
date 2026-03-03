@@ -2844,9 +2844,12 @@ function MessageBubble({ message, theme }: { message: any; theme: "dark" | "tan"
                 return <p key={i} className="whitespace-pre-wrap">{textContent}</p>;
               }
               if (part.type === "tool-call") {
+                const args = part.content?.args || part.content?.input;
+                const argsStr = args ? JSON.stringify(args, null, 2) : null;
                 return (
                   <div key={i} className={cn("mt-2 p-2 rounded text-xs font-mono", t.bgCode)}>
                     <span className={t.textSubtle}>tool:</span> {getToolName(part.content)}
+                    {argsStr && <pre className="whitespace-pre-wrap overflow-x-auto mt-1">{argsStr}</pre>}
                   </div>
                 );
               }
