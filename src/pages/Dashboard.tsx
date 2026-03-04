@@ -1079,6 +1079,23 @@ function SessionsView({
     setTimeout(() => setIsExportingCSV(false), 1000);
   };
   
+  // Auto-scroll messages to bottom
+  const messagesContainerRef = useRef<HTMLDivElement>(null);
+  const isAtBottomRef = useRef(true);
+
+  const handleMessagesScroll = () => {
+    const el = messagesContainerRef.current;
+    if (!el) return;
+    // Consider "at bottom" if within 50px of the end
+    isAtBottomRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < 50;
+  };
+
+  useEffect(() => {
+    if (isAtBottomRef.current && messagesContainerRef.current) {
+      messagesContainerRef.current.scrollTop = messagesContainerRef.current.scrollHeight;
+    }
+  }, [selectedSession?.messages]);
+
   // Drag scroll state for sessions list
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -1517,7 +1534,7 @@ function SessionsView({
           </div>
 
           {/* Messages - flex-1 with min-h-0 for proper overflow scroll, touch-action for mobile */}
-          <div className="flex-1 min-h-0 overflow-y-auto p-4 space-y-4 relative overscroll-contain touch-pan-y" style={{ WebkitOverflowScrolling: 'touch' }}>
+          <div ref={messagesContainerRef} onScroll={handleMessagesScroll} className="flex-1 min-h-0 overflow-y-auto p-4 space-y-4 relative overscroll-contain touch-pan-y" style={{ WebkitOverflowScrolling: 'touch' }}>
             {/* Subtle loading indicator in corner during session transition - no overlay to prevent flash */}
             {isSessionLoading && (
               <div className="absolute top-2 right-2 z-10">
